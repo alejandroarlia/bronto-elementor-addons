@@ -39,7 +39,7 @@ class Animated_Brands_Grid_Widget extends \Elementor\Widget_Base {
 	 * @return array<int, string>
 	 */
 	public function get_categories() {
-		return array( 'general' );
+		return array( Widget_Manager::CATEGORY_SLUG );
 	}
 
 	/**

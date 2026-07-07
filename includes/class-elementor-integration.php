@@ -29,6 +29,7 @@ class Elementor_Integration {
 		$this->settings = $settings;
 
 		add_action( 'admin_notices', array( $this, 'maybe_render_elementor_notice' ) );
+		add_action( 'elementor/elements/categories_registered', array( $this, 'register_widget_category' ) );
 		add_action( 'elementor/widgets/register', array( $this, 'register_widgets' ) );
 	}
 
@@ -49,6 +50,26 @@ class Elementor_Integration {
 		echo '<div class="notice notice-warning"><p>';
 		echo esc_html__( 'Bronto Elementor Addons requires Elementor to be installed and active before its widgets can be used.', 'bronto-elementor-addons' );
 		echo '</p></div>';
+	}
+
+	/**
+	 * Register the custom Elementor widget category.
+	 *
+	 * @param \Elementor\Elements_Manager $elements_manager Elementor elements manager.
+	 * @return void
+	 */
+	public function register_widget_category( $elements_manager ) {
+		if ( ! $this->is_elementor_active() ) {
+			return;
+		}
+
+		$elements_manager->add_category(
+			Widget_Manager::CATEGORY_SLUG,
+			array(
+				'title' => esc_html( Widget_Manager::CATEGORY_TITLE ),
+				'icon'  => 'fa fa-plug',
+			)
+		);
 	}
 
 	/**

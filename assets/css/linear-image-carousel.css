@@ -1,0 +1,103 @@
+.bea-linear-image-carousel {
+	--bea-linear-duration: 28s;
+	--bea-linear-gap: 28px;
+	--bea-linear-item-width: 180px;
+	--bea-linear-image-height: 84px;
+	overflow: hidden;
+}
+
+.bea-linear-image-carousel__viewport {
+	overflow: hidden;
+	width: 100%;
+}
+
+.bea-linear-image-carousel__track {
+	display: flex;
+	width: max-content;
+	will-change: transform;
+	animation: beaLinearImageCarousel var(--bea-linear-duration) linear infinite;
+}
+
+.bea-linear-image-carousel.is-direction-right
+	.bea-linear-image-carousel__track {
+	animation-direction: reverse;
+}
+
+.bea-linear-image-carousel:hover .bea-linear-image-carousel__track,
+.bea-linear-image-carousel:focus-within .bea-linear-image-carousel__track {
+	animation-play-state: paused;
+}
+
+.bea-linear-image-carousel__group {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--bea-linear-gap);
+	padding-inline-end: var(--bea-linear-gap);
+	flex-shrink: 0;
+	min-width: max-content;
+}
+
+.bea-linear-image-carousel__item {
+	flex: 0 0 var(--bea-linear-item-width);
+	width: var(--bea-linear-item-width);
+	min-width: 0;
+}
+
+.bea-linear-image-carousel__media {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	text-decoration: none;
+	color: inherit;
+}
+
+.bea-linear-image-carousel__image-wrap {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: var(--bea-linear-image-height);
+}
+
+.bea-linear-image-carousel__image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: 100%;
+	object-fit: contain;
+	object-position: center;
+}
+
+.bea-linear-image-carousel__caption {
+	display: block;
+	width: 100%;
+	font-size: 0.875rem;
+	line-height: 1.4;
+	text-align: center;
+	color: #5f5f5f;
+}
+
+.bea-linear-image-carousel__empty {
+	padding: 1rem;
+	border: 1px dashed #d0d0d0;
+	border-radius: 0.5rem;
+	font-size: 0.95rem;
+	color: #666;
+}
+
+@keyframes beaLinearImageCarousel {
+	from {
+		transform: translate3d(0, 0, 0);
+	}
+	to {
+		transform: translate3d(-50%, 0, 0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bea-linear-image-carousel__track {
+		animation: none;
+	}
+}

@@ -15,7 +15,9 @@ class Settings {
 	 */
 	public static function get_defaults() {
 		return array(
-			'animated_brands_grid_enabled' => 1,
+			'animated_brands_grid_enabled'  => 1,
+			'text_strip_marquee_enabled'    => 1,
+			'linear_image_carousel_enabled' => 1,
 		);
 	}
 
@@ -72,6 +74,22 @@ class Settings {
 			'bronto-elementor-addons',
 			'bronto_elementor_addons_widgets'
 		);
+
+		add_settings_field(
+			'text_strip_marquee_enabled',
+			esc_html__( 'Text Strip Marquee', 'bronto-elementor-addons' ),
+			array( $this, 'render_text_strip_marquee_field' ),
+			'bronto-elementor-addons',
+			'bronto_elementor_addons_widgets'
+		);
+
+		add_settings_field(
+			'linear_image_carousel_enabled',
+			esc_html__( 'Linear Image Carousel', 'bronto-elementor-addons' ),
+			array( $this, 'render_linear_image_carousel_field' ),
+			'bronto-elementor-addons',
+			'bronto_elementor_addons_widgets'
+		);
 	}
 
 	/**
@@ -85,7 +103,9 @@ class Settings {
 		$input    = is_array( $input ) ? $input : array();
 
 		return array(
-			'animated_brands_grid_enabled' => empty( $input['animated_brands_grid_enabled'] ) ? 0 : 1,
+			'animated_brands_grid_enabled'  => empty( $input['animated_brands_grid_enabled'] ) ? 0 : 1,
+			'text_strip_marquee_enabled'    => empty( $input['text_strip_marquee_enabled'] ) ? 0 : 1,
+			'linear_image_carousel_enabled' => empty( $input['linear_image_carousel_enabled'] ) ? 0 : 1,
 		) + $defaults;
 	}
 
@@ -143,6 +163,50 @@ class Settings {
 				<?php checked( 1, $value ); ?>
 			/>
 			<?php esc_html_e( 'Register the Animated Brands Grid widget in Elementor.', 'bronto-elementor-addons' ); ?>
+		</label>
+		<?php
+	}
+
+	/**
+	 * Render Text Strip Marquee checkbox.
+	 *
+	 * @return void
+	 */
+	public function render_text_strip_marquee_field() {
+		$settings = $this->get_settings();
+		$value    = empty( $settings['text_strip_marquee_enabled'] ) ? 0 : 1;
+		?>
+		<label for="bronto-text-strip-marquee-enabled">
+			<input
+				id="bronto-text-strip-marquee-enabled"
+				name="<?php echo esc_attr( self::OPTION_NAME ); ?>[text_strip_marquee_enabled]"
+				type="checkbox"
+				value="1"
+				<?php checked( 1, $value ); ?>
+			/>
+			<?php esc_html_e( 'Register the Text Strip Marquee widget in Elementor.', 'bronto-elementor-addons' ); ?>
+		</label>
+		<?php
+	}
+
+	/**
+	 * Render Linear Image Carousel checkbox.
+	 *
+	 * @return void
+	 */
+	public function render_linear_image_carousel_field() {
+		$settings = $this->get_settings();
+		$value    = empty( $settings['linear_image_carousel_enabled'] ) ? 0 : 1;
+		?>
+		<label for="bronto-linear-image-carousel-enabled">
+			<input
+				id="bronto-linear-image-carousel-enabled"
+				name="<?php echo esc_attr( self::OPTION_NAME ); ?>[linear_image_carousel_enabled]"
+				type="checkbox"
+				value="1"
+				<?php checked( 1, $value ); ?>
+			/>
+			<?php esc_html_e( 'Register the Linear Image Carousel widget in Elementor.', 'bronto-elementor-addons' ); ?>
 		</label>
 		<?php
 	}

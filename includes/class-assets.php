@@ -6,8 +6,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class Assets {
-	const ANIMATED_BRANDS_GRID_STYLE  = 'bronto-animated-brands-grid';
-	const ANIMATED_BRANDS_GRID_SCRIPT = 'bronto-animated-brands-grid';
+	const ANIMATED_BRANDS_GRID_STYLE   = 'bronto-animated-brands-grid';
+	const ANIMATED_BRANDS_GRID_SCRIPT  = 'bronto-animated-brands-grid';
+	const TEXT_STRIP_MARQUEE_STYLE     = 'bronto-text-strip-marquee';
+	const LINEAR_IMAGE_CAROUSEL_STYLE  = 'bronto-linear-image-carousel';
 
 	/**
 	 * Constructor.
@@ -38,6 +40,20 @@ class Assets {
 			array(),
 			BRONTO_ELEMENTOR_ADDONS_VERSION,
 			true
+		);
+
+		wp_register_style(
+			self::TEXT_STRIP_MARQUEE_STYLE,
+			BRONTO_ELEMENTOR_ADDONS_URL . 'assets/css/text-strip-marquee.css',
+			array(),
+			BRONTO_ELEMENTOR_ADDONS_VERSION
+		);
+
+		wp_register_style(
+			self::LINEAR_IMAGE_CAROUSEL_STYLE,
+			BRONTO_ELEMENTOR_ADDONS_URL . 'assets/css/linear-image-carousel.css',
+			array(),
+			BRONTO_ELEMENTOR_ADDONS_VERSION
 		);
 	}
 }
