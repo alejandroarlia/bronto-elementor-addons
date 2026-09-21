@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<ruleset name="Bronto Elementor Addons">
+	<description>Runtime PHP coding standards and PHP 8.0 compatibility checks.</description>
+
+	<arg name="basepath" value="./"/>
+	<arg name="colors"/>
+	<arg name="extensions" value="php"/>
+
+	<config name="minimum_supported_wp_version" value="6.5"/>
+	<config name="prefixes" value="bronto_"/>
+	<config name="testVersion" value="8.0-"/>
+	<config name="text_domain" value="bronto-elementor-addons"/>
+
+	<file>bronto-elementor-addons.php</file>
+	<file>includes</file>
+	<file>widgets</file>
+
+	<rule ref="WordPress"/>
+	<rule ref="WordPress-Docs"/>
+	<rule ref="WordPress-Extra"/>
+	<rule ref="PHPCompatibilityWP"/>
+</ruleset>

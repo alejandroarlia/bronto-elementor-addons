@@ -1,15 +1,24 @@
 <?php
+/**
+ * Registers widget assets.
+ *
+ * @package Bronto_Elementor_Addons
+ */
+
 namespace Bronto_Elementor_Addons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Registers widget-owned frontend assets.
+ */
 class Assets {
-	const ANIMATED_BRANDS_GRID_STYLE   = 'bronto-animated-brands-grid';
-	const ANIMATED_BRANDS_GRID_SCRIPT  = 'bronto-animated-brands-grid';
-	const TEXT_STRIP_MARQUEE_STYLE     = 'bronto-text-strip-marquee';
-	const LINEAR_IMAGE_CAROUSEL_STYLE  = 'bronto-linear-image-carousel';
+	const ANIMATED_BRANDS_GRID_STYLE  = 'bronto-animated-brands-grid';
+	const ANIMATED_BRANDS_GRID_SCRIPT = 'bronto-animated-brands-grid';
+	const TEXT_STRIP_MARQUEE_STYLE    = 'bronto-text-strip-marquee';
+	const LINEAR_IMAGE_CAROUSEL_STYLE = 'bronto-linear-image-carousel';
 
 	/**
 	 * Constructor.

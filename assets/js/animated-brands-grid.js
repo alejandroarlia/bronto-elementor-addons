@@ -69,7 +69,13 @@
 		}
 
 		const state = {
+			animationCompletions: [],
 			intervalId: null,
+			isIntersecting: !container.dataset.pauseOutsideViewport,
+			motionQuery:
+				typeof window.matchMedia === "function"
+					? window.matchMedia("(prefers-reduced-motion: reduce)")
+					: null,
 			observer: null,
 			visibleCursor: 0,
 			hiddenCursor: 0,
@@ -153,15 +159,13 @@
 					break;
 			}
 
-			return Math.min(
-				getItems().length,
-				configuredVisible,
-				Math.max(1, capacity),
-			);
+			return Math.min(getItems().length, configuredVisible, Math.max(1, capacity));
 		};
 
 		const isHidden = (item) => item.classList.contains("is-hidden");
 		const isTransitioning = (item) => item.dataset.transitioning === "yes";
+		const prefersReducedMotion = () =>
+			state.motionQuery && state.motionQuery.matches;
 
 		const hideImmediately = (item) => {
 			item.classList.remove("is-fading-in", "is-fading-out");
@@ -223,6 +227,37 @@
 			return candidate;
 		};
 
+		const completeAfterAnimation = (item, callback) => {
+			let completed = false;
+			let fallbackId = null;
+
+			const complete = () => {
+				if (completed) {
+					return;
+				}
+
+				completed = true;
+				item.removeEventListener("animationend", complete);
+				if (fallbackId !== null) {
+					window.clearTimeout(fallbackId);
+				}
+				state.animationCompletions = state.animationCompletions.filter(
+					(pendingCompletion) => pendingCompletion !== complete,
+				);
+				callback();
+			};
+
+			state.animationCompletions.push(complete);
+			item.addEventListener("animationend", complete);
+			fallbackId = window.setTimeout(complete, config.fadeDuration + 100);
+		};
+
+		const completePendingAnimations = () => {
+			while (state.animationCompletions.length) {
+				state.animationCompletions[0]();
+			}
+		};
+
 		const performSwap = () => {
 			normalizeVisibleItems();
 
@@ -253,25 +288,18 @@
 			incomingItem.dataset.transitioning = "yes";
 			outgoingItem.classList.add("is-fading-out");
 
-			const onFadeOutComplete = () => {
+			completeAfterAnimation(outgoingItem, () => {
 				swapNodes(outgoingItem, incomingItem);
 				outgoingItem.classList.remove("is-fading-out");
 				hideImmediately(outgoingItem);
 				showImmediately(incomingItem);
+				incomingItem.dataset.transitioning = "yes";
 				incomingItem.classList.add("is-fading-in");
 
-				incomingItem.addEventListener(
-					"animationend",
-					() => {
-						incomingItem.classList.remove("is-fading-in");
-						incomingItem.dataset.transitioning = "no";
-					},
-					{ once: true },
-				);
-			};
-
-			outgoingItem.addEventListener("animationend", onFadeOutComplete, {
-				once: true,
+				completeAfterAnimation(incomingItem, () => {
+					incomingItem.classList.remove("is-fading-in");
+					incomingItem.dataset.transitioning = "no";
+				});
 			});
 		};
 
@@ -283,19 +311,33 @@
 		};
 
 		const startRotation = () => {
-			if (state.intervalId || getItems().length <= getVisibleTarget()) {
+			if (
+				state.intervalId ||
+				prefersReducedMotion() ||
+				(config.pauseOutsideViewport && state.observer && !state.isIntersecting) ||
+				getItems().length <= getVisibleTarget()
+			) {
 				return;
 			}
 
 			state.intervalId = window.setInterval(performSwap, config.swapInterval);
 		};
 
-		const handleResize = () => {
-			normalizeVisibleItems();
-			stopRotation();
-			if (!config.pauseOutsideViewport || !state.observer) {
-				startRotation();
+		const handleMotionPreferenceChange = () => {
+			if (prefersReducedMotion()) {
+				stopRotation();
+				completePendingAnimations();
+				return;
 			}
+
+			startRotation();
+		};
+
+		const handleResize = () => {
+			stopRotation();
+			completePendingAnimations();
+			normalizeVisibleItems();
+			startRotation();
 		};
 
 		applyInitialVisibility();
@@ -304,6 +346,13 @@
 			`${config.fadeDuration}ms`,
 		);
 		window.addEventListener("resize", handleResize, { passive: true });
+		if (state.motionQuery) {
+			if (typeof state.motionQuery.addEventListener === "function") {
+				state.motionQuery.addEventListener("change", handleMotionPreferenceChange);
+			} else if (typeof state.motionQuery.addListener === "function") {
+				state.motionQuery.addListener(handleMotionPreferenceChange);
+			}
+		}
 
 		if (config.pauseOutsideViewport && "IntersectionObserver" in window) {
 			state.observer = new IntersectionObserver(
@@ -313,7 +362,8 @@
 						return;
 					}
 
-					if (entry.isIntersecting) {
+					state.isIntersecting = entry.isIntersecting;
+					if (state.isIntersecting) {
 						startRotation();
 					} else {
 						stopRotation();

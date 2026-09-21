@@ -1,10 +1,19 @@
 <?php
+/**
+ * Registers enabled widgets.
+ *
+ * @package Bronto_Elementor_Addons
+ */
+
 namespace Bronto_Elementor_Addons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Registers widgets allowed by the current settings.
+ */
 class Widget_Manager {
 	const CATEGORY_SLUG  = 'bronto-ar-widgets';
 	const CATEGORY_TITLE = 'Bronto.ar Widgets';

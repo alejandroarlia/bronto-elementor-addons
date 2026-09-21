@@ -1,0 +1,94 @@
+name: Quality
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+jobs:
+  quality:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.0', '8.3']
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          coverage: none
+          extensions: mbstring
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Validate Composer metadata
+        run: composer validate --strict
+
+      - name: Check PHP syntax
+        run: composer run lint
+
+      - name: Check WordPress coding standards and PHP compatibility
+        run: composer run phpcs
+
+      - name: Run isolated unit tests
+        run: composer test
+
+      - name: Check shell syntax
+        run: |
+          bash -n bump.sh
+          bash -n build-zip.sh
+
+      - name: Check JavaScript syntax
+        run: node --check assets/js/animated-brands-grid.js
+
+      - name: Build production ZIP
+        run: ./build-zip.sh --production
+
+      - name: Assert ZIP contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive_pattern='bronto-elementor-addons-*.zip'
+          archive="$(
+            find dist -maxdepth 1 -type f -name "$archive_pattern" -print -quit
+          )"
+          archive_count="$(
+            find dist -maxdepth 1 -type f -name "$archive_pattern" | wc -l
+          )"
+          required_entry='bronto-elementor-addons/bronto-elementor-addons.php'
+          forbidden_pattern='(^|/)(vendor|tests?|node_modules|dist|'
+          forbidden_pattern+='\.env|auth\.json|wp-config\.php)(/|$)'
+
+          test -n "$archive"
+          test "$archive_count" -eq 1
+          unzip -Z1 "$archive" | grep -Fx "$required_entry"
+          if unzip -Z1 "$archive" | grep -Ev '^bronto-elementor-addons/'; then
+            echo 'ZIP contains an unexpected root entry.' >&2
+            exit 1
+          fi
+          if unzip -Z1 "$archive" | grep -Ei "$forbidden_pattern"; then
+            echo 'ZIP contains a development or sensitive entry.' >&2
+            exit 1
+          fi
+
+      - name: Upload production ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: bronto-elementor-addons-php-${{ matrix.php }}
+          path: dist/bronto-elementor-addons-*.zip
+          if-no-files-found: error

@@ -1,10 +1,19 @@
 <?php
+/**
+ * Bootstraps the plugin.
+ *
+ * @package Bronto_Elementor_Addons
+ */
+
 namespace Bronto_Elementor_Addons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Coordinates plugin services.
+ */
 class Plugin {
 	/**
 	 * Plugin instance.

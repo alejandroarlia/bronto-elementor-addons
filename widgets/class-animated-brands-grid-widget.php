@@ -1,10 +1,19 @@
 <?php
+/**
+ * Defines the Animated Brands Grid widget.
+ *
+ * @package Bronto_Elementor_Addons
+ */
+
 namespace Bronto_Elementor_Addons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Renders an animated grid of brand logos.
+ */
 class Animated_Brands_Grid_Widget extends \Elementor\Widget_Base {
 	/**
 	 * Widget slug.
@@ -346,13 +355,13 @@ class Animated_Brands_Grid_Widget extends \Elementor\Widget_Base {
 		$this->add_control(
 			'logo_opacity',
 			array(
-				'label'      => esc_html__( 'Logo opacity', 'bronto-elementor-addons' ),
-				'type'       => \Elementor\Controls_Manager::NUMBER,
-				'default'    => 1,
-				'min'        => 0.1,
-				'max'        => 1,
-				'step'       => 0.05,
-				'selectors'  => array(
+				'label'     => esc_html__( 'Logo opacity', 'bronto-elementor-addons' ),
+				'type'      => \Elementor\Controls_Manager::NUMBER,
+				'default'   => 1,
+				'min'       => 0.1,
+				'max'       => 1,
+				'step'      => 0.05,
+				'selectors' => array(
 					'{{WRAPPER}} .bea-animated-brands-grid__item' => 'opacity: {{VALUE}};',
 				),
 			)
@@ -361,13 +370,13 @@ class Animated_Brands_Grid_Widget extends \Elementor\Widget_Base {
 		$this->add_control(
 			'hover_opacity',
 			array(
-				'label'      => esc_html__( 'Hover opacity', 'bronto-elementor-addons' ),
-				'type'       => \Elementor\Controls_Manager::NUMBER,
-				'default'    => 1,
-				'min'        => 0.1,
-				'max'        => 1,
-				'step'       => 0.05,
-				'selectors'  => array(
+				'label'     => esc_html__( 'Hover opacity', 'bronto-elementor-addons' ),
+				'type'      => \Elementor\Controls_Manager::NUMBER,
+				'default'   => 1,
+				'min'       => 0.1,
+				'max'       => 1,
+				'step'      => 0.05,
+				'selectors' => array(
 					'{{WRAPPER}} .bea-animated-brands-grid__item:hover' => 'opacity: {{VALUE}};',
 				),
 			)
@@ -424,8 +433,9 @@ class Animated_Brands_Grid_Widget extends \Elementor\Widget_Base {
 				'style'                       => '--bea-fade-duration:' . $fade_duration . 'ms;',
 			)
 		);
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor escapes values registered through its render attribute API.
+		echo '<div ' . $this->get_render_attribute_string( 'wrapper' ) . '>';
 		?>
-		<div <?php echo $this->get_render_attribute_string( 'wrapper' ); ?>>
 			<div class="bea-animated-brands-grid__inner" role="list">
 				<?php foreach ( $logos as $index => $logo ) : ?>
 					<div class="bea-animated-brands-grid__item" role="listitem" data-logo-index="<?php echo esc_attr( (string) $index ); ?>">
@@ -525,6 +535,7 @@ class Animated_Brands_Grid_Widget extends \Elementor\Widget_Base {
 		}
 
 		if ( $has_link ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor escapes values registered through its render attribute API.
 			echo '<a ' . $this->get_render_attribute_string( $link_key ) . '>';
 		}
 
@@ -556,10 +567,10 @@ class Animated_Brands_Grid_Widget extends \Elementor\Widget_Base {
 	 * @param array<string, mixed> $settings Widget settings.
 	 * @param string               $base_key Base setting key.
 	 * @param string               $device Device name.
-	 * @param int                  $default Default value.
+	 * @param int                  $default_value Default value.
 	 * @return int
 	 */
-	private function get_responsive_setting_value( array $settings, $base_key, $device, $default ) {
+	private function get_responsive_setting_value( array $settings, $base_key, $device, $default_value ) {
 		$map = array(
 			'desktop' => $base_key,
 			'tablet'  => $base_key . '_tablet',
@@ -569,7 +580,7 @@ class Animated_Brands_Grid_Widget extends \Elementor\Widget_Base {
 		$key = isset( $map[ $device ] ) ? $map[ $device ] : $base_key;
 
 		if ( ! isset( $settings[ $key ] ) || '' === $settings[ $key ] || null === $settings[ $key ] ) {
-			return max( 1, absint( $default ) );
+			return max( 1, absint( $default_value ) );
 		}
 
 		return max( 1, absint( $settings[ $key ] ) );

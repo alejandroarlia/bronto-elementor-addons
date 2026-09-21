@@ -1,3 +1,48 @@
+# Generated packages
+/dist/
+*.zip
+
+# Installed dependencies
+/vendor/
+/node_modules/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+auth.json
+wp-config.php
+
+# Databases, media, and backups
+*.sql
+*.sql.gz
+*.bak
+/backups/
+/uploads/
+
+# Caches, logs, and temporary files
+*.log
+/coverage/
+/.cache/
+/tmp/
+.phpunit.result.cache
+.phpcs-cache
+
+# Operating system and personal editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
 # Local Pi runtime state
+/.pi/
 .atl/
 .pi-subagents/
+.codex/
+.agents/
+skills-lock.json

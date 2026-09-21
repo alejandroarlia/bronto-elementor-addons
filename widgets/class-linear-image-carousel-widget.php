@@ -1,10 +1,19 @@
 <?php
+/**
+ * Defines the Linear Image Carousel widget.
+ *
+ * @package Bronto_Elementor_Addons
+ */
+
 namespace Bronto_Elementor_Addons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Renders a continuously scrolling image carousel.
+ */
 class Linear_Image_Carousel_Widget extends \Elementor\Widget_Base {
 	/**
 	 * Widget slug.
@@ -211,10 +220,10 @@ class Linear_Image_Carousel_Widget extends \Elementor\Widget_Base {
 		$this->add_responsive_control(
 			'item_width',
 			array(
-				'label'      => esc_html__( 'Item width', 'bronto-elementor-addons' ),
-				'type'       => \Elementor\Controls_Manager::SLIDER,
-				'size_units' => array( 'px', 'rem' ),
-				'range'      => array(
+				'label'          => esc_html__( 'Item width', 'bronto-elementor-addons' ),
+				'type'           => \Elementor\Controls_Manager::SLIDER,
+				'size_units'     => array( 'px', 'rem' ),
+				'range'          => array(
 					'px'  => array(
 						'min' => 60,
 						'max' => 360,
@@ -224,7 +233,7 @@ class Linear_Image_Carousel_Widget extends \Elementor\Widget_Base {
 						'max' => 24,
 					),
 				),
-				'default'    => array(
+				'default'        => array(
 					'unit' => 'px',
 					'size' => 180,
 				),
@@ -236,7 +245,7 @@ class Linear_Image_Carousel_Widget extends \Elementor\Widget_Base {
 					'unit' => 'px',
 					'size' => 120,
 				),
-				'selectors'  => array(
+				'selectors'      => array(
 					'{{WRAPPER}} .bea-linear-image-carousel' => '--bea-linear-item-width: {{SIZE}}{{UNIT}};',
 				),
 			)
@@ -271,10 +280,10 @@ class Linear_Image_Carousel_Widget extends \Elementor\Widget_Base {
 		$this->add_responsive_control(
 			'image_height',
 			array(
-				'label'      => esc_html__( 'Image height', 'bronto-elementor-addons' ),
-				'type'       => \Elementor\Controls_Manager::SLIDER,
-				'size_units' => array( 'px', 'rem' ),
-				'range'      => array(
+				'label'          => esc_html__( 'Image height', 'bronto-elementor-addons' ),
+				'type'           => \Elementor\Controls_Manager::SLIDER,
+				'size_units'     => array( 'px', 'rem' ),
+				'range'          => array(
 					'px'  => array(
 						'min' => 40,
 						'max' => 240,
@@ -284,7 +293,7 @@ class Linear_Image_Carousel_Widget extends \Elementor\Widget_Base {
 						'max' => 15,
 					),
 				),
-				'default'    => array(
+				'default'        => array(
 					'unit' => 'px',
 					'size' => 84,
 				),
@@ -296,7 +305,7 @@ class Linear_Image_Carousel_Widget extends \Elementor\Widget_Base {
 					'unit' => 'px',
 					'size' => 60,
 				),
-				'selectors'  => array(
+				'selectors'      => array(
 					'{{WRAPPER}} .bea-linear-image-carousel' => '--bea-linear-image-height: {{SIZE}}{{UNIT}};',
 				),
 			)
@@ -305,10 +314,10 @@ class Linear_Image_Carousel_Widget extends \Elementor\Widget_Base {
 		$this->add_control(
 			'image_fit',
 			array(
-				'label'   => esc_html__( 'Image fit', 'bronto-elementor-addons' ),
-				'type'    => \Elementor\Controls_Manager::SELECT,
-				'default' => 'contain',
-				'options' => array(
+				'label'     => esc_html__( 'Image fit', 'bronto-elementor-addons' ),
+				'type'      => \Elementor\Controls_Manager::SELECT,
+				'default'   => 'contain',
+				'options'   => array(
 					'contain' => esc_html__( 'Contain', 'bronto-elementor-addons' ),
 					'cover'   => esc_html__( 'Cover', 'bronto-elementor-addons' ),
 					'fill'    => esc_html__( 'Fill', 'bronto-elementor-addons' ),
@@ -381,10 +390,10 @@ class Linear_Image_Carousel_Widget extends \Elementor\Widget_Base {
 		$this->add_control(
 			'caption_align',
 			array(
-				'label'   => esc_html__( 'Alignment', 'bronto-elementor-addons' ),
-				'type'    => \Elementor\Controls_Manager::CHOOSE,
-				'default' => 'center',
-				'options' => array(
+				'label'     => esc_html__( 'Alignment', 'bronto-elementor-addons' ),
+				'type'      => \Elementor\Controls_Manager::CHOOSE,
+				'default'   => 'center',
+				'options'   => array(
 					'left'   => array(
 						'title' => esc_html__( 'Left', 'bronto-elementor-addons' ),
 						'icon'  => 'eicon-text-align-left',
@@ -436,8 +445,9 @@ class Linear_Image_Carousel_Widget extends \Elementor\Widget_Base {
 				'style' => '--bea-linear-duration:' . $duration . 's;',
 			)
 		);
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor escapes values registered through its render attribute API.
+		echo '<div ' . $this->get_render_attribute_string( 'wrapper' ) . '>';
 		?>
-		<div <?php echo $this->get_render_attribute_string( 'wrapper' ); ?>>
 			<div class="bea-linear-image-carousel__viewport">
 				<div class="bea-linear-image-carousel__track">
 					<?php for ( $group_index = 0; $group_index < 2; $group_index++ ) : ?>
@@ -575,7 +585,10 @@ class Linear_Image_Carousel_Widget extends \Elementor\Widget_Base {
 		?>
 		<div class="<?php echo esc_attr( $item_classes ); ?>" role="listitem"<?php echo $is_clone ? ' aria-hidden="true"' : ''; ?>>
 			<?php if ( $has_link ) : ?>
-				<a <?php echo $this->get_render_attribute_string( $link_key ); ?>>
+				<?php
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor escapes values registered through its render attribute API.
+				echo '<a ' . $this->get_render_attribute_string( $link_key ) . '>';
+				?>
 			<?php else : ?>
 				<div class="bea-linear-image-carousel__media">
 			<?php endif; ?>

@@ -1,10 +1,19 @@
 <?php
+/**
+ * Integrates the plugin with Elementor.
+ *
+ * @package Bronto_Elementor_Addons
+ */
+
 namespace Bronto_Elementor_Addons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Registers Elementor integration hooks.
+ */
 class Elementor_Integration {
 	/**
 	 * Settings instance.
@@ -34,21 +43,32 @@ class Elementor_Integration {
 	}
 
 	/**
-	 * Show an admin notice if Elementor is unavailable.
+	 * Show an admin notice if Elementor is unavailable or unsupported.
 	 *
 	 * @return void
 	 */
 	public function maybe_render_elementor_notice() {
-		if ( $this->is_elementor_active() ) {
-			return;
-		}
-
 		if ( ! current_user_can( 'activate_plugins' ) ) {
 			return;
 		}
 
+		if ( ! $this->is_elementor_active() ) {
+			echo '<div class="notice notice-warning"><p>';
+			echo esc_html__( 'Bronto Elementor Addons requires Elementor to be installed and active before its widgets can be used.', 'bronto-elementor-addons' );
+			echo '</p></div>';
+			return;
+		}
+
+		if ( $this->is_elementor_supported() ) {
+			return;
+		}
+
 		echo '<div class="notice notice-warning"><p>';
-		echo esc_html__( 'Bronto Elementor Addons requires Elementor to be installed and active before its widgets can be used.', 'bronto-elementor-addons' );
+		printf(
+			/* translators: %s: minimum supported Elementor version. */
+			esc_html__( 'Bronto Elementor Addons requires Elementor %s or later before its widgets can be used. Please update Elementor.', 'bronto-elementor-addons' ),
+			esc_html( BRONTO_ELEMENTOR_ADDONS_MINIMUM_ELEMENTOR_VERSION )
+		);
 		echo '</p></div>';
 	}
 
@@ -59,7 +79,7 @@ class Elementor_Integration {
 	 * @return void
 	 */
 	public function register_widget_category( $elements_manager ) {
-		if ( ! $this->is_elementor_active() ) {
+		if ( ! $this->is_elementor_supported() ) {
 			return;
 		}
 
@@ -79,7 +99,7 @@ class Elementor_Integration {
 	 * @return void
 	 */
 	public function register_widgets( $widgets_manager ) {
-		if ( ! $this->is_elementor_active() ) {
+		if ( ! $this->is_elementor_supported() ) {
 			return;
 		}
 
@@ -97,5 +117,20 @@ class Elementor_Integration {
 	 */
 	private function is_elementor_active() {
 		return did_action( 'elementor/loaded' ) && class_exists( '\\Elementor\\Plugin' );
+	}
+
+	/**
+	 * Check whether the active Elementor version meets the plugin baseline.
+	 *
+	 * @return bool
+	 */
+	private function is_elementor_supported() {
+		if ( ! $this->is_elementor_active() || ! defined( 'ELEMENTOR_VERSION' ) ) {
+			return false;
+		}
+
+		$elementor_version = constant( 'ELEMENTOR_VERSION' );
+
+		return is_string( $elementor_version ) && version_compare( $elementor_version, BRONTO_ELEMENTOR_ADDONS_MINIMUM_ELEMENTOR_VERSION, '>=' );
 	}
 }

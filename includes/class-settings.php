@@ -1,10 +1,19 @@
 <?php
+/**
+ * Manages plugin settings.
+ *
+ * @package Bronto_Elementor_Addons
+ */
+
 namespace Bronto_Elementor_Addons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Registers and normalizes plugin settings.
+ */
 class Settings {
 	const OPTION_NAME = 'bronto_elementor_addons_settings';
 

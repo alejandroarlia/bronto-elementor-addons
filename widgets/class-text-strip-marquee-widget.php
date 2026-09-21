@@ -1,10 +1,19 @@
 <?php
+/**
+ * Defines the Text Strip Marquee widget.
+ *
+ * @package Bronto_Elementor_Addons
+ */
+
 namespace Bronto_Elementor_Addons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Renders a continuous text marquee.
+ */
 class Text_Strip_Marquee_Widget extends \Elementor\Widget_Base {
 	/**
 	 * Widget slug.
@@ -278,8 +287,9 @@ class Text_Strip_Marquee_Widget extends \Elementor\Widget_Base {
 				'style' => '--bea-marquee-duration:' . $duration . 's;--bea-marquee-gap:' . $gap . ';--bea-marquee-rotation:' . $rotation . 'deg;',
 			)
 		);
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor escapes values registered through its render attribute API.
+		echo '<div ' . $this->get_render_attribute_string( 'wrapper' ) . '>';
 		?>
-		<div <?php echo $this->get_render_attribute_string( 'wrapper' ); ?>>
 			<?php if ( '' !== $accessible_text ) : ?>
 				<span class="bea-visually-hidden"><?php echo esc_html( $accessible_text ); ?></span>
 			<?php endif; ?>

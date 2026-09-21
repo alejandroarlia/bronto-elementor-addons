@@ -77,3 +77,10 @@
 		transform: translateY(8px);
 	}
 }
+
+@media (prefers-reduced-motion: reduce) {
+	.bea-animated-brands-grid__item {
+		animation: none;
+		transition: none;
+	}
+}
